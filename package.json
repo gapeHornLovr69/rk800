@@ -1,0 +1,11 @@
+{
+  "name": "rk800-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm --filter rk800-dashboard dev --host 0.0.0.0",
+    "build": "pnpm --filter rk800-dashboard build",
+    "typecheck": "pnpm --filter rk800-dashboard typecheck",
+    "test": "pnpm --filter rk800-dashboard test"
+  }
+}

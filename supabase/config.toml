@@ -1,0 +1,27 @@
+project_id = "rk800"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[functions.admin-users]
+verify_jwt = false
+
+[functions.assistant-command]
+verify_jwt = false
+
+[functions.groq-key]
+verify_jwt = false
+
+[functions.admin-analytics]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

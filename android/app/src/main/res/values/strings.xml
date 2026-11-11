@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">RK800</string>
+    <string name="instagram_accessibility_description">Optional Instagram Reel controls. Reads only semantic controls on Instagram; stops safely when controls are missing. Does not use coordinates, read private messages, or collect unrelated activity.</string>
+</resources>

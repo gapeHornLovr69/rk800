@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">RK800 tactical mark</title>
+  <desc id="desc">Original olive-green angular RK800 insignia on a near-black field.</desc>
+  <rect width="512" height="512" rx="28" fill="#080B0A"/>
+  <path d="M98 112h88M98 112v86M414 112h-88M414 112v86M98 400h88M98 400v-86M414 400h-88M414 400v-86" fill="none" stroke="#829B59" stroke-width="9"/>
+  <circle cx="256" cy="218" r="103" fill="#111914" stroke="#829B59" stroke-width="3"/>
+  <circle cx="256" cy="218" r="77" fill="none" stroke="#829B59" stroke-opacity=".36" stroke-width="2" stroke-dasharray="3 8"/>
+  <path d="M213 174h38c32 0 48 16 48 40 0 18-9 31-26 37l32 43h-32l-28-39h-3v39h-29zm29 23v35h10c12 0 18-5 18-17 0-12-6-18-18-18z" fill="#A7C98A"/>
+  <path d="M172 218h21m126 0h21M256 95v20m0 206v20" stroke="#C99B43" stroke-width="2"/>
+  <text x="256" y="360" text-anchor="middle" fill="#E1E5D9" font-family="monospace" font-size="42" font-weight="700" letter-spacing="5">RK / 800</text>
+  <text x="256" y="386" text-anchor="middle" fill="#89958A" font-family="monospace" font-size="11" letter-spacing="4">PREDICTION SYSTEM</text>
+</svg>

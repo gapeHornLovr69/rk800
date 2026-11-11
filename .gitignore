@@ -1,0 +1,21 @@
+# Dependencies and generated build output
+node_modules/
+**/node_modules/
+**/build/
+**/.gradle/
+**/dist/
+**/*.tsbuildinfo
+/deno.lock
+
+# Local machine and private configuration
+**/local.properties
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Android signing material
+*.jks
+*.keystore

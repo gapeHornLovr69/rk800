@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"RK800 Access"},{"path":"/admin/login","title":"Operator Login"},{"path":"/admin","title":"Overview"},{"path":"/admin/users","title":"User Management"},{"path":"/admin/analytics","title":"Activity Analytics"},{"path":"/admin/api-config","title":"Groq Configuration"}]}
