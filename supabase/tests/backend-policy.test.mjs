@@ -4,6 +4,7 @@ import test from "node:test";
 import { ACTIONS, GENDERS, allowlistedUser, isRecentAuthentication, validateAction, validateCommandRequest } from "../functions/_shared/policy.mjs";
 
 const migration = await readFile(new URL("../migrations/202611110001_rk800_backend.sql", import.meta.url), "utf8");
+const hardeningMigration = await readFile(new URL("../migrations/202611140001_advisor_hardening.sql", import.meta.url), "utf8");
 const adminUsers = await readFile(new URL("../functions/admin-users/index.ts", import.meta.url), "utf8");
 const keyFunction = await readFile(new URL("../functions/groq-key/index.ts", import.meta.url), "utf8");
 const commandFunction = await readFile(new URL("../functions/assistant-command/index.ts", import.meta.url), "utf8");
@@ -26,6 +27,15 @@ test("normalized owner tables have RLS and the service-only rate limiter is serv
   assert.match(migration, /consume_command_rate_limit[\s\S]*?grant execute on function public\.consume_command_rate_limit\(uuid, integer, integer\) to service_role/);
   assert.match(migration, /gender in \('Top', 'Bottom', 'Gay', 'Walmart Bag', 'Chipkali', 'Attack Helicopter'\)/);
   assert.doesNotMatch(migration, /create policy .*admin.* for all/i);
+});
+
+test("service-only tables explicitly deny browser roles and is_admin runs as invoker", () => {
+  for (const table of ["admin_audit_logs", "app_settings", "command_rate_limits", "groq_credentials"]) {
+    assert.match(hardeningMigration, new RegExp(`create policy ${table}_browser_deny on public\\.${table}[\\s\\S]*?to anon, authenticated using \\(false\\) with check \\(false\\)`));
+  }
+  assert.match(hardeningMigration, /security invoker[\s\S]*?revoke all on function public\.is_admin\(\) from public, anon, authenticated[\s\S]*?grant execute on function public\.is_admin\(\) to authenticated/);
+  assert.match(hardeningMigration, /create index admin_audit_logs_actor_id_idx/);
+  assert.match(hardeningMigration, /create index admin_roles_granted_by_idx/);
 });
 
 test("action parser accepts only typed actions and rejects arbitrary code or extra keys", () => {

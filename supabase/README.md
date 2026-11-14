@@ -1,10 +1,11 @@
 # RK800 Supabase backend
 
-This directory contains source only. No Supabase project is selected or contacted by these files or the included tests. Do not run deployment or migration commands against a real project without the project owner explicitly selecting it.
+**Deployment status:** Supabase project **mobile AI** (organization **Mobile ai**, region `ap-south-1`, ref `alkggokjreszgfpxxrgo`) is selected for this source project. Migrations `202611110001_rk800_backend.sql` and `202611140001_advisor_hardening.sql` are applied. Five Edge Functions are deployed and `ACTIVE`. This repository documents their source; live authenticated behavior, OAuth, RLS isolation, and provider use remain unverified.
 
 ## Contents
 
 - `migrations/202611110001_rk800_backend.sql`: normalized user records, exact profile constraints, role/audit/credential tables, RLS, rate-limit and aggregate RPCs.
+- `migrations/202611140001_advisor_hardening.sql`: explicit browser-role denies on service-only tables, invoker-only `is_admin()`, and foreign-key indexes.
 - `functions/`: caller-authenticated Edge Functions for admin user listing, command interpretation, Groq credential lifecycle, aggregate analytics, and self-deletion.
 - `tests/`: offline JavaScript policy and source-structure tests; the optional SQL RLS test requires a disposable local Supabase stack.
 - `config.toml`: local Supabase CLI settings. Every function performs its own JWT validation; gateway JWT verification is disabled so unauthenticated requests receive the function's explicit 401 response.
@@ -19,7 +20,7 @@ Configure these variable names in Edge Function secrets (or the deployment envir
 - `GROQ_KEY_ENCRYPTION_KEY` — base64 encoding of a randomly generated 32-byte key; this secret is required for AES-256-GCM encrypt/decrypt and must be stored only as an Edge Function secret. Back it up securely; rotating it requires a planned credential re-encryption.
 - `APP_ALLOWED_ORIGIN` — exact HTTPS dashboard origin, with no path. Configure this before browser calls; an unset value emits `Access-Control-Allow-Origin: null`.
 
-Do not set or ship any key values in this repository. The Groq API key is submitted by an administrator only to `groq-key` over TLS, tested in memory, and encrypted/persisted only after a successful provider check. No candidate ciphertext is staged. There is no plaintext key status/read endpoint. Function errors and telemetry are sanitized. Set platform log retention and access controls appropriately; application code never logs request bodies, transcripts, API keys, or provider response bodies.
+For the selected project, the project-specific `APP_ALLOWED_ORIGIN` and `GROQ_KEY_ENCRYPTION_KEY` have not been configured. No Groq API key is available/configured. Do not set or ship any key values in this repository. The Groq API key is submitted by an administrator only to `groq-key` over TLS, tested in memory, and encrypted/persisted only after a successful provider check. No candidate ciphertext is staged. There is no plaintext key status/read endpoint. Function errors and telemetry are sanitized. The application never logs request bodies, transcripts, API keys, or provider response bodies.
 
 ## Schema and data boundaries
 
@@ -29,10 +30,10 @@ Do not set or ship any key values in this repository. The Groq API key is submit
 
 ## Local setup and deployment
 
-1. Install the Supabase CLI and Deno separately; neither is bundled here. Start a disposable local Supabase stack, then apply migrations locally with `supabase db reset` from the repository root. Do not link the CLI to a live project for this source-only task.
-2. Enable Google as the intended Supabase Auth provider and require provider email confirmation. The database profile trigger independently rejects unconfirmed or non-Google accounts.
+1. Install the Supabase CLI and Deno separately; neither is bundled here. Start a disposable local Supabase stack, then apply migrations locally with `supabase db reset` from the repository root. The two migrations listed above have already been applied to the selected remote project through authorized provisioning. Do not apply future changes to that live project without explicit review and authorization.
+2. Enable Google as the intended Supabase Auth provider and require provider email confirmation. Google OAuth is not configured in the selected project yet; the database profile trigger independently rejects unconfirmed or non-Google accounts.
 3. Set Edge Function secret **names** above in the local/deployment secret manager. Generate the AES key outside source control. Never place secrets in `.env.example` or commit local `.env` files.
-4. Assign the first administrator using an owner-controlled SQL session after the person has signed in with Google and verified their email. Resolve the real UUID from the Auth console; do not use an email string or credential in source. Example, replacing both UUID placeholders only in that controlled SQL session:
+4. Assign the first administrator using an owner-controlled SQL session after the person has signed in with Google and verified their email. Resolve the real UUID from the Auth console; no admin role has been assigned yet. Do not use an email string or credential in source. Example, replacing both UUID placeholders only in that controlled SQL session:
 
    ```sql
    begin;
@@ -44,7 +45,7 @@ Do not set or ship any key values in this repository. The Groq API key is submit
    ```
 
    Never expose service-role credentials in the dashboard or Android client. Do not add a password backdoor or client-controlled admin flag.
-5. Deploy the functions and migration only after selecting the intended project and reviewing the deployment diff. Configure `APP_ALLOWED_ORIGIN` to the exact dashboard origin. Authenticated callers must send a Supabase access token in the bearer header; privileged functions independently check `admin_roles` server-side and return 403 for non-admin users.
+5. All five functions are deployed: `admin-users`, `admin-analytics`, `assistant-command`, `groq-key`, and `delete-account`. Unauthenticated POST probes to each returned HTTP 401 `unauthorized`. This confirms the unauthenticated boundary only; authenticated authorization, non-admin 403 behavior, and function business paths remain unverified. Configure `APP_ALLOWED_ORIGIN` to the exact dashboard origin before browser calls. Authenticated callers must send a Supabase access token in the bearer header; privileged functions independently check `admin_roles` server-side and return 403 for non-admin users.
 
 ## Function contracts
 
@@ -66,4 +67,4 @@ Run the offline suite from the repository root:
 node --test supabase/tests/*.test.mjs
 ```
 
-`supabase/tests/rls_isolation.sql` is an integration assertion script for a disposable local Supabase database, not for shared/production data. It has not been run without a local PostgreSQL/Supabase environment. Live Google OAuth, Edge Function deployment, Supabase Admin API behavior, Groq connectivity, account deletion against Auth, and database RLS integration remain unverified until configured test services are available.
+The offline backend suite currently passes 9/9. The Supabase security advisor has no current lints; the performance advisor reports five informational unused-index notices on the empty project. `supabase/tests/rls_isolation.sql` is an integration assertion script for a disposable local Supabase database, not for shared/production data. It has not been run without a local PostgreSQL/Supabase environment. Live authenticated Edge Function behavior, Google OAuth, non-admin denial, Supabase Admin API field/pagination behavior, Groq connectivity/key lifecycle, account deletion against Auth, and database RLS isolation remain unverified.
