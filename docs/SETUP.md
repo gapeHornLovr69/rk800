@@ -14,9 +14,21 @@ pnpm build
 pnpm dev
 ```
 
-For client integration, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `dashboard/.env.local` using the selected project's public settings. These values are public client configuration protected by Supabase Auth and Row Level Security. They have not yet been wired into this workspace. Never place the service-role key, Groq key, or encryption key in a Vite variable or browser build. Without the public values the dashboard remains in an explicit backend-unconfigured state and displays no fabricated telemetry.
+For client integration, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `dashboard/.env.local` from the selected project's API settings. Use the project URL and a non-disabled anon or publishable key; these client values are intentionally public. Keep `.env.local` untracked. The dashboard displays an explicit backend-unconfigured state until both values are present. Never put the service-role key, Groq key, or encryption key in a Vite variable or browser bundle.
 
-Google OAuth is not configured in the selected Supabase project. Configure and test it before enabling sign-in. Administrator access must be granted to a real, Google-verified user by an owner-controlled backend role assignment; no admin role has yet been granted. No shared password or client-side role override is supported. Dashboard privileged views call role-checked Edge Functions. The dedicated `admin-users` function uses Supabase Admin API access on the server, returns a bounded allowlist, and paginates results.
+Google OAuth is not configured in the selected Supabase project. Sign-in stays unavailable until the provider and redirect settings below are saved. Administrator access requires an owner-controlled role assignment to a verified Google user; no shared password or client-side role override is supported. Dashboard privileged views call role-checked Edge Functions. The dedicated `admin-users` function uses Supabase Admin API access on the server, returns a bounded allowlist, and paginates results.
+
+### Google OAuth setup
+
+1. In Google Cloud Console, configure the OAuth consent screen and create an OAuth client for a web application. Add this authorized redirect URI to the client:
+
+   ```text
+   https://alkggokjreszgfpxxrgo.supabase.co/auth/v1/callback
+   ```
+
+2. In Supabase **Authentication → Sign In / Providers → Google**, enable Google and enter the client ID and client secret. Keep the secret in Supabase provider settings; never commit it or place it in the dashboard or Android client.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to the active dashboard origin. Add `<dashboard-origin>/admin` and `app.rk800://auth/callback` to the redirect URL allowlist. The dashboard requests `window.location.origin + /admin`; the Preview origin can change when its runtime is replaced, so use the current origin from Webdev configuration.
+4. Test a sign-in with a real, verified Google account. Only after that account exists in Supabase Auth can an owner grant its Auth UUID the `admin` role using the controlled SQL bootstrap below.
 
 ## Supabase backend
 
